@@ -1,0 +1,5 @@
+<resources>
+    <string name="app_name">Event Tracker</string>
+    <string name="notification_channel_name">Event Reminders</string>
+    <string name="notification_channel_desc">Exact alerts before registered hackathons, webinars, and workshops.</string>
+</resources>

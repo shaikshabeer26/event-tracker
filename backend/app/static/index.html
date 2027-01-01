@@ -1,0 +1,557 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Event Registration Tracker</title>
+  <style>
+    :root {
+      --color-bg: #F6F8FA;
+      --color-surface: #FFFFFF;
+      --color-surface-subtle: #EEF2F6;
+      --color-border: #D8E0E8;
+      --color-border-strong: #B7C4D3;
+      --color-text: #16202A;
+      --color-text-secondary: #4A5A6A;
+      --color-text-muted: #64748B;
+      --color-primary: #0F5C99;
+      --color-primary-hover: #0B4A7C;
+      --color-primary-soft: #E7F1FA;
+      --color-success: #1A7F5A;
+      --color-success-soft: #E6F5EF;
+      --color-warning: #B45309;
+      --color-warning-soft: #FEF3E2;
+      --color-danger: #B42318;
+      --color-danger-soft: #FDECEC;
+      --radius-input: 8px;
+      --radius-card: 12px;
+      --shadow-draft: 0 8px 24px rgba(22, 32, 42, 0.08);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--color-bg);
+      color: var(--color-text);
+      font-family: "Plus Jakarta Sans", "Inter", "Segoe UI", Roboto, system-ui, sans-serif;
+      font-size: 15px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 32px 16px 56px;
+    }
+
+    header {
+      margin-bottom: 24px;
+    }
+
+    h1 {
+      margin: 0 0 6px;
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.25;
+    }
+
+    .subtitle {
+      margin: 0;
+      color: var(--color-text-secondary);
+      max-width: 68ch;
+    }
+
+    .card {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-card);
+      padding: 20px;
+      margin-bottom: 20px;
+    }
+
+    .draft-card {
+      border-left: 4px solid var(--color-primary);
+      box-shadow: var(--shadow-draft);
+      transition: opacity 180ms ease-out;
+    }
+
+    .hidden { display: none; }
+
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--color-text-secondary);
+      margin-bottom: 6px;
+    }
+
+    textarea, input, select {
+      width: 100%;
+      min-height: 44px;
+      padding: 10px 12px;
+      font: inherit;
+      color: var(--color-text);
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-input);
+    }
+
+    textarea {
+      min-height: 92px;
+      resize: vertical;
+    }
+
+    textarea:focus, input:focus, select:focus, button:focus-visible, a:focus-visible {
+      outline: 2px solid var(--color-primary);
+      outline-offset: 2px;
+      border-color: var(--color-border-strong);
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      margin-top: 12px;
+    }
+
+    .btn {
+      min-height: 44px;
+      padding: 0 16px;
+      border-radius: var(--radius-input);
+      border: 1px solid transparent;
+      font: inherit;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      text-decoration: none;
+      transition: background 150ms ease-out, border-color 150ms ease-out;
+    }
+
+    .btn-primary {
+      background: var(--color-primary);
+      color: #FFFFFF;
+    }
+    .btn-primary:hover { background: var(--color-primary-hover); }
+
+    .btn-outline {
+      background: var(--color-surface);
+      border-color: var(--color-border);
+      color: var(--color-text);
+    }
+    .btn-outline:hover { background: var(--color-surface-subtle); }
+
+    .btn-danger {
+      background: transparent;
+      color: var(--color-danger);
+    }
+    .btn-danger:hover { background: var(--color-danger-soft); }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+    .grid .full { grid-column: 1 / -1; }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 10px;
+      border-radius: 9999px;
+      font-size: 13px;
+      font-weight: 500;
+      background: var(--color-surface-subtle);
+      color: var(--color-text-secondary);
+    }
+    .badge-high, .badge-attended { background: var(--color-success-soft); color: var(--color-success); }
+    .badge-medium, .badge-warning { background: var(--color-warning-soft); color: var(--color-warning); }
+    .badge-low, .badge-missed, .badge-cancelled { background: var(--color-danger-soft); color: var(--color-danger); }
+    .badge-registered { background: var(--color-primary-soft); color: var(--color-primary); }
+
+    .notes-list {
+      margin: 10px 0 14px;
+      padding-left: 18px;
+      color: var(--color-text-secondary);
+      font-size: 13px;
+    }
+
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin: 28px 0 12px;
+      gap: 12px;
+    }
+
+    h2 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 600;
+    }
+
+    .event-card {
+      padding: 16px 20px;
+      margin-bottom: 12px;
+    }
+
+    .event-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 6px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--color-text-secondary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .event-title {
+      margin: 0 0 8px;
+      font-size: 17px;
+      font-weight: 600;
+      line-height: 1.35;
+    }
+
+    .event-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      font-size: 13px;
+      color: var(--color-text-muted);
+    }
+
+    .event-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid var(--color-border);
+    }
+
+    .event-actions select {
+      width: auto;
+      min-width: 140px;
+      min-height: 40px;
+      padding: 6px 10px;
+      font-size: 13px;
+    }
+
+    .status-banner {
+      padding: 10px 14px;
+      border-radius: var(--radius-input);
+      font-size: 14px;
+      margin-bottom: 16px;
+      background: var(--color-success-soft);
+      color: var(--color-success);
+      border: 1px solid #B7E4D1;
+    }
+    .status-banner.error {
+      background: var(--color-danger-soft);
+      color: var(--color-danger);
+      border-color: #F4C7C3;
+    }
+
+    .empty {
+      text-align: left;
+      color: var(--color-text-secondary);
+      max-width: 60ch;
+    }
+
+    @media (max-width: 640px) {
+      .grid { grid-template-columns: 1fr; }
+      .container { padding: 20px 14px 40px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      * { transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <header>
+      <h1>Event Registration Tracker</h1>
+      <p class="subtitle">Paste a registration link or confirmation email to capture start times, platform links, and automatic reminders.</p>
+    </header>
+
+    <div id="banner" class="status-banner hidden" role="status" aria-live="polite"></div>
+
+    <section class="card" aria-label="Capture event">
+      <label for="capture-input">Paste a registration URL or confirmation message</label>
+      <textarea id="capture-input" placeholder="e.g. You're registered for AI Builders Hackathon on Unstop. Date: 15 Jan 2027, 6:30 PM IST. Link: https://unstop.com/hackathons/ai-builders"></textarea>
+      <div class="actions">
+        <button id="extract-btn" class="btn btn-primary" type="button">Extract event</button>
+        <span class="subtitle" style="font-size:13px;">Default timezone: Asia/Kolkata</span>
+      </div>
+    </section>
+
+    <section id="draft-card" class="card draft-card hidden" aria-label="Review extracted draft">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <h2>Review draft</h2>
+        <span id="draft-confidence" class="badge badge-medium">Needs review</span>
+      </div>
+      <ul id="draft-notes" class="notes-list"></ul>
+      <div class="grid">
+        <div class="full">
+          <label for="draft-title">Event title</label>
+          <input id="draft-title" type="text" placeholder="Event name" />
+        </div>
+        <div>
+          <label for="draft-platform">Platform</label>
+          <input id="draft-platform" type="text" placeholder="Unstop, Devfolio, Zoom…" />
+        </div>
+        <div>
+          <label for="draft-start">Start time (ISO-8601 UTC)</label>
+          <input id="draft-start" type="text" placeholder="2027-01-15T13:00:00Z" />
+        </div>
+        <div class="full">
+          <label for="draft-url">Registration link</label>
+          <input id="draft-url" type="url" placeholder="https://…" />
+        </div>
+        <div class="full">
+          <label for="draft-extra-notes">Notes</label>
+          <input id="draft-extra-notes" type="text" placeholder="Optional details" />
+        </div>
+      </div>
+      <div class="actions">
+        <button id="save-btn" class="btn btn-primary" type="button">Save event</button>
+        <button id="discard-btn" class="btn btn-outline" type="button">Discard</button>
+      </div>
+    </section>
+
+    <div class="section-header">
+      <h2>Upcoming events</h2>
+      <label style="display:inline-flex; align-items:center; gap:8px; margin:0; font-weight:500; cursor:pointer;">
+        <input id="include-past" type="checkbox" style="width:18px; min-height:18px;" />
+        Show past events
+      </label>
+    </div>
+
+    <section id="events-list" aria-live="polite"></section>
+  </main>
+
+  <script>
+    const banner = document.getElementById("banner");
+    const captureInput = document.getElementById("capture-input");
+    const extractBtn = document.getElementById("extract-btn");
+    const draftCard = document.getElementById("draft-card");
+    const draftConfidence = document.getElementById("draft-confidence");
+    const draftNotes = document.getElementById("draft-notes");
+    const draftTitle = document.getElementById("draft-title");
+    const draftPlatform = document.getElementById("draft-platform");
+    const draftStart = document.getElementById("draft-start");
+    const draftUrl = document.getElementById("draft-url");
+    const draftExtraNotes = document.getElementById("draft-extra-notes");
+    const saveBtn = document.getElementById("save-btn");
+    const discardBtn = document.getElementById("discard-btn");
+    const includePast = document.getElementById("include-past");
+    const eventsList = document.getElementById("events-list");
+
+    let currentDraftRaw = null;
+    let currentDraftTz = "Asia/Kolkata";
+
+    function showBanner(msg, isError = false) {
+      banner.textContent = msg;
+      banner.className = isError ? "status-banner error" : "status-banner";
+    }
+
+    function formatIst(isoUtc) {
+      const date = new Date(isoUtc);
+      if (Number.isNaN(date.getTime())) return isoUtc;
+      return new Intl.DateTimeFormat("en-IN", {
+        timeZone: "Asia/Kolkata",
+        weekday: "short",
+        day: "numeric",
+        month: "short",
+        year: "numeric",
+        hour: "2-digit",
+        minute: "2-digit",
+      }).format(date) + " IST";
+    }
+
+    extractBtn.addEventListener("click", async () => {
+      const input = captureInput.value.trim();
+      if (!input) {
+        showBanner("Paste a registration URL or confirmation message first.", true);
+        return;
+      }
+      extractBtn.disabled = true;
+      try {
+        const res = await fetch("/extract", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ input, default_tz: "Asia/Kolkata" }),
+        });
+        if (!res.ok) throw new Error("Extraction failed.");
+        const draft = await res.json();
+        currentDraftRaw = draft.raw_source_text || null;
+        currentDraftTz = draft.original_tz || "Asia/Kolkata";
+        draftTitle.value = draft.title || "";
+        draftPlatform.value = draft.platform_name || "";
+        draftStart.value = draft.start_time_utc || "";
+        draftUrl.value = draft.registration_url || "";
+        draftExtraNotes.value = draft.notes || "";
+
+        draftConfidence.textContent = `${draft.confidence.charAt(0).toUpperCase() + draft.confidence.slice(1)} confidence`;
+        draftConfidence.className = `badge badge-${draft.confidence}`;
+        draftNotes.innerHTML = "";
+        (draft.confidence_notes || []).forEach((note) => {
+          const li = document.createElement("li");
+          li.textContent = note;
+          draftNotes.appendChild(li);
+        });
+        draftCard.classList.remove("hidden");
+      } catch (err) {
+        showBanner(err.message || "Could not extract event details.", true);
+      } finally {
+        extractBtn.disabled = false;
+      }
+    });
+
+    discardBtn.addEventListener("click", () => {
+      draftCard.classList.add("hidden");
+    });
+
+    saveBtn.addEventListener("click", async () => {
+      if (!draftTitle.value.trim() || !draftStart.value.trim()) {
+        showBanner("Event title and start time are required before saving.", true);
+        return;
+      }
+      saveBtn.disabled = true;
+      try {
+        const res = await fetch("/events", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            title: draftTitle.value.trim(),
+            platform_name: draftPlatform.value.trim() || null,
+            registration_url: draftUrl.value.trim() || null,
+            start_time_utc: draftStart.value.trim(),
+            original_tz: currentDraftTz,
+            raw_source_text: currentDraftRaw,
+            notes: draftExtraNotes.value.trim() || null,
+          }),
+        });
+        if (!res.ok) {
+          const data = await res.json().catch(() => ({}));
+          throw new Error(data.detail || "Could not save event.");
+        }
+        draftCard.classList.add("hidden");
+        captureInput.value = "";
+        showBanner("Event saved with reminders at 24h, 1h, and 15m before start.");
+        await loadEvents();
+      } catch (err) {
+        showBanner(err.message, true);
+      } finally {
+        saveBtn.disabled = false;
+      }
+    });
+
+    async function loadEvents() {
+      const qs = includePast.checked ? "?include_past=true" : "";
+      const res = await fetch(`/events${qs}`);
+      const events = await res.json();
+      eventsList.innerHTML = "";
+      if (!events.length) {
+        const empty = document.createElement("div");
+        empty.className = "card empty";
+        empty.textContent = "No upcoming events yet. Paste a registration URL or confirmation message above to track your first one.";
+        eventsList.appendChild(empty);
+        return;
+      }
+
+      events.forEach((ev) => {
+        const card = document.createElement("article");
+        card.className = "card event-card";
+
+        const top = document.createElement("div");
+        top.className = "event-top";
+        const timeSpan = document.createElement("span");
+        timeSpan.textContent = formatIst(ev.start_time_utc);
+        const statusBadge = document.createElement("span");
+        statusBadge.className = `badge badge-${ev.status}`;
+        statusBadge.textContent = ev.status;
+        top.append(timeSpan, statusBadge);
+
+        const title = document.createElement("h3");
+        title.className = "event-title";
+        title.textContent = ev.title;
+
+        const meta = document.createElement("div");
+        meta.className = "event-meta";
+        if (ev.platform_name) {
+          const p = document.createElement("span");
+          p.className = "badge";
+          p.textContent = ev.platform_name;
+          meta.appendChild(p);
+        }
+        const rem = document.createElement("span");
+        const offsets = (ev.reminders || []).map((r) =>
+          r.offset_minutes >= 60 ? `${Math.round(r.offset_minutes / 60)}h` : `${r.offset_minutes}m`
+        );
+        rem.textContent = offsets.length ? `Reminders: ${offsets.join(", ")}` : "No reminders";
+        meta.appendChild(rem);
+
+        const actions = document.createElement("div");
+        actions.className = "event-actions";
+        if (ev.registration_url) {
+          const link = document.createElement("a");
+          link.className = "btn btn-outline";
+          link.href = ev.registration_url;
+          link.target = "_blank";
+          link.rel = "noopener noreferrer";
+          link.textContent = "Open link";
+          actions.appendChild(link);
+        }
+
+        const select = document.createElement("select");
+        select.setAttribute("aria-label", `Status for ${ev.title}`);
+        ["registered", "attended", "missed", "cancelled"].forEach((s) => {
+          const opt = document.createElement("option");
+          opt.value = s;
+          opt.textContent = s;
+          if (ev.status === s) opt.selected = true;
+          select.appendChild(opt);
+        });
+        select.addEventListener("change", async () => {
+          await fetch(`/events/${ev.id}`, {
+            method: "PATCH",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ status: select.value }),
+          });
+          showBanner("Status updated.");
+          await loadEvents();
+        });
+        actions.appendChild(select);
+
+        const del = document.createElement("button");
+        del.className = "btn btn-danger";
+        del.type = "button";
+        del.textContent = "Delete";
+        del.addEventListener("click", async () => {
+          await fetch(`/events/${ev.id}`, { method: "DELETE" });
+          showBanner("Event removed.");
+          await loadEvents();
+        });
+        actions.appendChild(del);
+
+        card.append(top, title, meta, actions);
+        eventsList.appendChild(card);
+      });
+    }
+
+    includePast.addEventListener("change", loadEvents);
+    loadEvents();
+  </script>
+</body>
+</html>

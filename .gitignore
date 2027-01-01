@@ -1,0 +1,33 @@
+# Databases & local state
+*.db
+*.db-wal
+*.db-shm
+backend/data/
+session.json
+
+# Environment & secrets
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+*.egg-info/
+
+# Android / Gradle
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+*.keystore
+*.jks
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
